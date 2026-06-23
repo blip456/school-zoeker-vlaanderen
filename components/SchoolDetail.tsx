@@ -114,6 +114,45 @@ export default function SchoolDetail({ school, onClose, shortlist, onToggleShort
               </div>
             </div>
           )}
+          {school.bestuurNaam && (
+            <div className="flex gap-2">
+              <span className="text-gray-400 flex-shrink-0">🏛️</span>
+              <div>
+                <div className="text-xs text-gray-500">Bestuur</div>
+                <a
+                  href={`https://data-onderwijs.vlaanderen.be/onderwijsaanbod/instelling.aspx?sn=${school.bestuurId}`}
+                  target="_blank" rel="noreferrer"
+                  className="text-blue-600 hover:underline text-xs"
+                >{school.bestuurNaam}</a>
+              </div>
+            </div>
+          )}
+          {school.scholengemeenschapNaam && (
+            <div className="flex gap-2">
+              <span className="text-gray-400 flex-shrink-0">🏫</span>
+              <div>
+                <div className="text-xs text-gray-500">Scholengemeenschap</div>
+                <a
+                  href={`https://data-onderwijs.vlaanderen.be/onderwijsaanbod/instelling.aspx?sn=${school.scholengemeenschapId}`}
+                  target="_blank" rel="noreferrer"
+                  className="text-blue-600 hover:underline text-xs"
+                >{school.scholengemeenschapNaam}</a>
+              </div>
+            </div>
+          )}
+          {school.clbNaam && (
+            <div className="flex gap-2">
+              <span className="text-gray-400 flex-shrink-0">🧑‍⚕️</span>
+              <div>
+                <div className="text-xs text-gray-500">CLB</div>
+                <a
+                  href={`https://data-onderwijs.vlaanderen.be/onderwijsaanbod/instelling.aspx?sn=${school.clbId}`}
+                  target="_blank" rel="noreferrer"
+                  className="text-blue-600 hover:underline text-xs"
+                >{school.clbNaam}</a>
+              </div>
+            </div>
+          )}
           {school.beheerder && <Row icon="👤" label="Beheerder" value={school.beheerder} />}
           <div className="flex gap-2">
             <span className="text-gray-400 flex-shrink-0">📋</span>

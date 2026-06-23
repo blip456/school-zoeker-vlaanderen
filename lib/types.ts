@@ -30,7 +30,12 @@ export interface School {
   begindatum: string
   einddatum: string
   statusErkenning: string
-  scholengemeenschap: string
+  bestuurId: string
+  bestuurNaam: string | null
+  scholengemeenschapId: string
+  scholengemeenschapNaam: string | null
+  clbId: string
+  clbNaam: string | null
   taalstelsel: string
   hoofdstructuren: SchoolType
   aanmelden: boolean
