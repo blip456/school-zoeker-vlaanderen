@@ -2,6 +2,7 @@
 
 import type { School, MethodType, SavedLocation } from '@/lib/types'
 import { METHOD_INFO } from '@/lib/methodInfo'
+import { typeColor, typeLabel } from '@/lib/schoolMeta'
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371
@@ -11,17 +12,6 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
     Math.sin(dLat / 2) ** 2 +
     Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-}
-
-const TYPE_COLORS: Record<string, string> = {
-  '111': '#3b82f6',
-  '211': '#10b981',
-  '111-211': '#8b5cf6',
-}
-const TYPE_LABELS: Record<string, string> = {
-  '111': 'Kleuteronderwijs',
-  '211': 'Lageronderwijs',
-  '111-211': 'Kleuter + Lager',
 }
 
 interface SchoolDetailProps {
@@ -54,8 +44,8 @@ export default function SchoolDetail({ school, onClose, shortlist, onToggleShort
 
         <div className="flex flex-wrap gap-1.5 mb-3">
           <span className="px-2 py-0.5 rounded-full text-xs text-white font-medium"
-            style={{ background: TYPE_COLORS[school.hoofdstructuren] || '#6b7280' }}>
-            {TYPE_LABELS[school.hoofdstructuren] || school.hoofdstructuren}
+            style={{ background: typeColor(school.hoofdstructuren) }}>
+            {typeLabel(school.hoofdstructuren)}
           </span>
           {methodInfo && (
             <span className="px-2 py-0.5 rounded-full text-xs text-white font-medium"

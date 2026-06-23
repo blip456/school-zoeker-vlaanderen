@@ -2,6 +2,7 @@
 
 import type { School, SavedLocation, MethodType } from '@/lib/types'
 import { METHOD_INFO } from '@/lib/methodInfo'
+import { typeColor, typeLabel } from '@/lib/schoolMeta'
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371
@@ -11,17 +12,6 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
     Math.sin(dLat / 2) ** 2 +
     Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-}
-
-const TYPE_LABELS: Record<string, string> = {
-  '111': 'Kleuteronderwijs',
-  '211': 'Lageronderwijs',
-  '111-211': 'Kleuter + Lager',
-}
-const TYPE_COLORS: Record<string, string> = {
-  '111': '#3b82f6',
-  '211': '#10b981',
-  '111-211': '#8b5cf6',
 }
 
 function netShort(net: string) {
@@ -35,6 +25,7 @@ interface ComparePanelProps {
   schools: School[]
   savedLocations: SavedLocation[]
   onRemove: (key: string) => void
+  onClearAll: () => void
   onClose: () => void
   onSchoolClick: (school: School) => void
 }
@@ -43,6 +34,7 @@ export default function ComparePanel({
   schools,
   savedLocations,
   onRemove,
+  onClearAll,
   onClose,
   onSchoolClick,
 }: ComparePanelProps) {
@@ -61,8 +53,8 @@ export default function ComparePanel({
     {
       label: 'Type',
       render: (s) => (
-        <span className="px-2 py-0.5 rounded-full text-xs text-white" style={{ background: TYPE_COLORS[s.hoofdstructuren] || '#6b7280' }}>
-          {TYPE_LABELS[s.hoofdstructuren] || s.hoofdstructuren}
+        <span className="px-2 py-0.5 rounded-full text-xs text-white" style={{ background: typeColor(s.hoofdstructuren) }}>
+          {typeLabel(s.hoofdstructuren)}
         </span>
       ),
     },
@@ -102,7 +94,13 @@ export default function ComparePanel({
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 flex-shrink-0">
           <h2 className="font-bold text-gray-900">Scholen vergelijken</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+          <div className="flex items-center gap-3">
+            <button onClick={onClearAll}
+              className="text-xs text-gray-400 hover:text-red-500 underline transition-colors">
+              Wis alles
+            </button>
+            <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+          </div>
         </div>
 
         <div className="overflow-auto flex-1">

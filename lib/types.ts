@@ -1,4 +1,13 @@
-export type SchoolType = '111' | '211' | '111-211'
+export type SchoolType = '111' | '211' | '111-211' | '121' | '221' | '121-221' | 'other'
+export type SchoolCategory = 'gewoon-kleuter' | 'gewoon-lager' | 'gewoon-beide' | 'buitengewoon'
+
+export function getSchoolCategory(hoofdstructuren: string): SchoolCategory {
+  const isBuo = hoofdstructuren.includes('121') || hoofdstructuren.includes('221')
+  if (isBuo) return 'buitengewoon'
+  if (hoofdstructuren === '111') return 'gewoon-kleuter'
+  if (hoofdstructuren === '211') return 'gewoon-lager'
+  return 'gewoon-beide'
+}
 export type MethodType =
   | 'freinet'
   | 'montessori'
@@ -54,10 +63,12 @@ export interface SavedLocation {
 }
 
 export interface FilterState {
-  types: SchoolType[]
+  categories: SchoolCategory[]
   methods: MethodType[]
   nets: string[]
   provincies: string[]
+  scholengemeenschapIds: string[]
+  bestuurIds: string[]
   searchQuery: string
   proximityLocationId: string | null
   proximityRadius: number

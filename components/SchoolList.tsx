@@ -3,17 +3,7 @@
 import { useState, useMemo } from 'react'
 import type { School, SavedLocation, MethodType } from '@/lib/types'
 import { METHOD_INFO } from '@/lib/methodInfo'
-
-const TYPE_COLORS: Record<string, string> = {
-  '111': '#3b82f6',
-  '211': '#10b981',
-  '111-211': '#8b5cf6',
-}
-const TYPE_LABELS: Record<string, string> = {
-  '111': 'Kleuter',
-  '211': 'Lager',
-  '111-211': 'K+L',
-}
+import { typeColor, typeShort } from '@/lib/schoolMeta'
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371
@@ -153,9 +143,9 @@ export default function SchoolList({
                 <div>
                   <span
                     className="px-1.5 py-0.5 rounded text-xs text-white whitespace-nowrap"
-                    style={{ background: TYPE_COLORS[school.hoofdstructuren] || '#6b7280' }}
+                    style={{ background: typeColor(school.hoofdstructuren) }}
                   >
-                    {TYPE_LABELS[school.hoofdstructuren] || school.hoofdstructuren}
+                    {typeShort(school.hoofdstructuren)}
                   </span>
                 </div>
                 {distances.map((d) => (
