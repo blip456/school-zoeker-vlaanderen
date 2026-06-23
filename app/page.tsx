@@ -1,65 +1,238 @@
-import Image from "next/image";
+'use client'
+
+import dynamic from 'next/dynamic'
+import { useEffect, useState, useMemo } from 'react'
+import type { School, FilterState, SchoolType, MethodType, SavedLocation } from '@/lib/types'
+import FilterPanel from '@/components/FilterPanel'
+import Legend from '@/components/Legend'
+import SchoolDetail from '@/components/SchoolDetail'
+import SchoolList from '@/components/SchoolList'
+import ComparePanel from '@/components/ComparePanel'
+import { useSavedLocations } from '@/lib/useSavedLocations'
+
+const SchoolMap = dynamic(() => import('@/components/SchoolMap'), { ssr: false })
+
+const DEFAULT_FILTERS: FilterState = {
+  types: [],
+  methods: [],
+  nets: [],
+  provincies: [],
+  searchQuery: '',
+  proximityLocationId: null,
+  proximityRadius: 5,
+  showOnlyHoofdzetel: false,
+}
+
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371
+  const dLat = ((lat2 - lat1) * Math.PI) / 180
+  const dLng = ((lng2 - lng1) * Math.PI) / 180
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+}
 
 export default function Home() {
+  const [schools, setSchools] = useState<School[]>([])
+  const [loading, setLoading] = useState(true)
+  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
+  const [selectedSchool, setSelectedSchool] = useState<School | null>(null)
+  const [isAddingLocation, setIsAddingLocation] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [shortlist, setShortlist] = useState<string[]>([])
+  const [showCompare, setShowCompare] = useState(false)
+
+  const { locations: savedLocations, addLocation, removeLocation } = useSavedLocations()
+
+  useEffect(() => {
+    fetch('/api/schools')
+      .then((r) => r.json())
+      .then((data) => { setSchools(data); setLoading(false) })
+      .catch(() => { setError('Kon scholen niet laden'); setLoading(false) })
+  }, [])
+
+  const availableNets = useMemo(() => [...new Set(schools.map((s) => s.net))].sort(), [schools])
+  const availableProvincies = useMemo(
+    () => [...new Set(schools.map((s) => s.provincie))].filter(Boolean).sort(),
+    [schools]
+  )
+
+  const activeLocation = savedLocations.find((l) => l.id === filters.proximityLocationId) ?? null
+
+  const filteredSchools = useMemo(() => {
+    let result = schools
+
+    if (filters.types.length > 0)
+      result = result.filter((s) => filters.types.includes(s.hoofdstructuren as SchoolType))
+
+    if (filters.methods.length > 0)
+      result = result.filter((s) => s.isMethodeSchool && filters.methods.includes(s.methodType as MethodType))
+
+    if (filters.nets.length > 0)
+      result = result.filter((s) => filters.nets.includes(s.net))
+
+    if (filters.provincies.length > 0)
+      result = result.filter((s) => filters.provincies.includes(s.provincie))
+
+    if (filters.showOnlyHoofdzetel)
+      result = result.filter((s) => s.hoofdzetel)
+
+    if (filters.searchQuery.trim()) {
+      const q = filters.searchQuery.toLowerCase()
+      result = result.filter(
+        (s) =>
+          s.naam.toLowerCase().includes(q) ||
+          s.gemeente.toLowerCase().includes(q) ||
+          s.postcode.includes(q) ||
+          s.adres.toLowerCase().includes(q)
+      )
+    }
+
+    if (activeLocation && filters.proximityRadius > 0) {
+      result = result.filter(
+        (s) => haversineKm(activeLocation.lat, activeLocation.lng, s.lat, s.lng) <= filters.proximityRadius
+      )
+    }
+
+    return result
+  }, [schools, filters, activeLocation])
+
+  async function handleAddLocation(label: string, address: string) {
+    setIsAddingLocation(true)
+    setError(null)
+    try {
+      const res = await fetch(`/api/geocode?address=${encodeURIComponent(address)}`)
+      if (!res.ok) throw new Error('Adres niet gevonden')
+      const data = await res.json()
+      const loc: SavedLocation = {
+        id: `${Date.now()}`,
+        label,
+        address,
+        lat: data.lat,
+        lng: data.lng,
+      }
+      addLocation(loc)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Fout bij zoeken')
+    } finally {
+      setIsAddingLocation(false)
+    }
+  }
+
+  function toggleShortlist(key: string) {
+    setShortlist((prev) => prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key])
+  }
+
+  const shortlistSchools = useMemo(
+    () => shortlist.map((key) => {
+      const [nr, vpl] = key.split('-')
+      return schools.find((s) => s.schoolnummer === nr && s.intern_vplnummer === vpl)
+    }).filter(Boolean) as School[],
+    [shortlist, schools]
+  )
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="flex h-screen w-screen overflow-hidden">
+      {/* Sidebar */}
+      <div className="w-72 flex-shrink-0 h-full overflow-hidden flex flex-col">
+        <FilterPanel
+          filters={filters}
+          onFiltersChange={setFilters}
+          availableNets={availableNets}
+          availableProvincies={availableProvincies}
+          schoolCount={filteredSchools.length}
+          totalCount={schools.length}
+          savedLocations={savedLocations}
+          onAddLocation={handleAddLocation}
+          onRemoveLocation={removeLocation}
+          isAddingLocation={isAddingLocation}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
+
+      {/* Map + list area */}
+      <div className="flex-1 relative overflow-hidden">
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-gray-100 z-50">
+            <div className="text-center">
+              <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+              <p className="text-gray-600">Scholen laden...</p>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1002] bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm shadow">
+            {error}
+            <button onClick={() => setError(null)} className="ml-2 text-red-400 hover:text-red-600">✕</button>
+          </div>
+        )}
+
+        {!loading && (
+          <SchoolMap
+            schools={filteredSchools}
+            savedLocations={savedLocations}
+            activeLocationId={filters.proximityLocationId}
+            proximityRadius={filters.proximityRadius}
+            onSchoolClick={setSelectedSchool}
+            shortlist={shortlist}
+          />
+        )}
+
+        <Legend />
+
+        {/* Top-left count + shortlist button */}
+        {!loading && (
+          <div className="absolute top-4 left-4 z-[1000] flex gap-2">
+            <div className="bg-white rounded-lg shadow border border-gray-200 px-3 py-1.5 text-sm text-gray-700">
+              <span className="font-semibold text-blue-600">{filteredSchools.length.toLocaleString()}</span>
+              <span className="text-gray-500"> / {schools.length.toLocaleString()} vestigingen</span>
+            </div>
+            {shortlist.length > 0 && (
+              <button
+                onClick={() => setShowCompare(true)}
+                className="bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow px-3 py-1.5 text-sm font-medium flex items-center gap-1.5 transition-colors"
+              >
+                <span>★</span>
+                <span>Vergelijk {shortlist.length}</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* School detail panel */}
+        {selectedSchool && (
+          <SchoolDetail
+            school={selectedSchool}
+            onClose={() => setSelectedSchool(null)}
+            shortlist={shortlist}
+            onToggleShortlist={toggleShortlist}
+            savedLocations={savedLocations}
+          />
+        )}
+
+        {/* School list (bottom drawer) */}
+        {!loading && (
+          <SchoolList
+            schools={filteredSchools}
+            savedLocations={savedLocations}
+            shortlist={shortlist}
+            onToggleShortlist={toggleShortlist}
+            onSchoolClick={setSelectedSchool}
+          />
+        )}
+
+        {/* Compare panel (modal) */}
+        {showCompare && (
+          <ComparePanel
+            schools={shortlistSchools}
+            savedLocations={savedLocations}
+            onRemove={(key) => toggleShortlist(key)}
+            onClose={() => setShowCompare(false)}
+            onSchoolClick={setSelectedSchool}
+          />
+        )}
+      </div>
     </div>
-  );
+  )
 }
