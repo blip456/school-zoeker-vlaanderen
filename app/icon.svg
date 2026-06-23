@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Map pin -->
+  <path d="M16 1C9.373 1 4 6.373 4 13c0 8.5 12 19 12 19s12-10.5 12-19C28 6.373 22.627 1 16 1z" fill="#2563eb"/>
+  <!-- Roof -->
+  <polygon points="16,6 10,12 22,12" fill="white"/>
+  <!-- Building body -->
+  <rect x="11" y="12" width="10" height="8" fill="white"/>
+  <!-- Door -->
+  <rect x="14.5" y="15" width="3" height="5" fill="#2563eb"/>
+</svg>
