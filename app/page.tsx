@@ -51,6 +51,7 @@ export default function Home() {
   const [proximityRadius, setProximityRadius] = useState(10)
   const [activeProximityLabel, setActiveProximityLabel] = useState('')
   const [isSearchingProximity, setIsSearchingProximity] = useState(false)
+  const [filterOpen, setFilterOpen] = useState(false)
 
   const { locations: savedLocations, addLocation, removeLocation } = useSavedLocations()
 
@@ -214,9 +215,29 @@ export default function Home() {
     [shortlist, schools]
   )
 
+  const activeFilterCount =
+    filters.categories.length + filters.methods.length + filters.nets.length +
+    filters.provincies.length + filters.scholengemeenschapIds.length + filters.bestuurIds.length +
+    (filters.searchQuery.trim() ? 1 : 0) + (filters.showOnlyHoofdzetel ? 1 : 0) +
+    (proximityCenter ? 1 : 0)
+
   return (
     <div className="flex h-screen w-screen overflow-hidden">
-      <div className="w-72 flex-shrink-0 h-full overflow-hidden flex flex-col">
+      {/* Mobile backdrop */}
+      {filterOpen && (
+        <div
+          className="fixed inset-0 z-[1000] bg-black/40 sm:hidden"
+          onClick={() => setFilterOpen(false)}
+        />
+      )}
+
+      {/* Sidebar — fixed overlay on mobile, in-flow on desktop */}
+      <div className={[
+        'fixed inset-y-0 left-0 z-[1001] w-80 h-full overflow-hidden flex flex-col',
+        'transition-transform duration-300 ease-in-out',
+        filterOpen ? 'translate-x-0' : '-translate-x-full',
+        'sm:relative sm:inset-auto sm:w-72 sm:flex-shrink-0 sm:z-auto sm:!translate-x-0 sm:transition-none',
+      ].join(' ')}>
         <FilterPanel
           filters={filters}
           onFiltersChange={setFilters}
@@ -238,6 +259,7 @@ export default function Home() {
           onClearProximity={handleClearProximity}
           isSearchingProximity={isSearchingProximity}
           activeProximityLabel={activeProximityLabel}
+          onClose={() => setFilterOpen(false)}
         />
       </div>
 
@@ -268,19 +290,41 @@ export default function Home() {
           />
         )}
         <Legend />
+        {/* Top toolbar */}
         {!loading && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] flex gap-2">
-            <div className="bg-white rounded-lg shadow border border-gray-200 px-3 py-1.5 text-sm text-gray-700">
-              <span className="font-semibold text-blue-600">{filteredSchools.length.toLocaleString()}</span>
-              <span className="text-gray-500"> / {schools.length.toLocaleString()} vestigingen</span>
+          <div className="absolute top-4 left-4 right-4 z-[1000] flex items-center gap-2">
+            {/* Filter toggle — mobile only */}
+            <button
+              onClick={() => setFilterOpen(true)}
+              className="sm:hidden flex items-center gap-1.5 bg-white rounded-lg shadow border border-gray-200 px-3 py-1.5 text-sm text-gray-700 flex-shrink-0"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h18M6 8h12M9 12h6" />
+              </svg>
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="bg-blue-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+
+            {/* Count badge */}
+            <div className="flex-1 flex justify-center sm:justify-center pointer-events-none">
+              <div className="flex gap-2 pointer-events-auto">
+                <div className="bg-white rounded-lg shadow border border-gray-200 px-3 py-1.5 text-sm text-gray-700">
+                  <span className="font-semibold text-blue-600">{filteredSchools.length.toLocaleString()}</span>
+                  <span className="text-gray-500"> / {schools.length.toLocaleString()} vestigingen</span>
+                </div>
+                {shortlist.length > 0 && (
+                  <button onClick={() => setShowCompare(true)}
+                    className="bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow px-3 py-1.5 text-sm font-medium flex items-center gap-1.5 transition-colors">
+                    <span>★</span>
+                    <span>Vergelijk {shortlist.length}</span>
+                  </button>
+                )}
+              </div>
             </div>
-            {shortlist.length > 0 && (
-              <button onClick={() => setShowCompare(true)}
-                className="bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow px-3 py-1.5 text-sm font-medium flex items-center gap-1.5 transition-colors">
-                <span>★</span>
-                <span>Vergelijk {shortlist.length}</span>
-              </button>
-            )}
           </div>
         )}
         {selectedSchool && (

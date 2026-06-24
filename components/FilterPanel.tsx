@@ -34,6 +34,7 @@ interface FilterPanelProps {
   onClearProximity: () => void
   isSearchingProximity: boolean
   activeProximityLabel: string
+  onClose: () => void
 }
 
 function toggle<T>(arr: T[], val: T): T[] {
@@ -135,6 +136,7 @@ export default function FilterPanel({
   onClearProximity,
   isSearchingProximity,
   activeProximityLabel,
+  onClose,
 }: FilterPanelProps) {
   const [newLocLabel, setNewLocLabel] = useState('')
   const [newLocAddress, setNewLocAddress] = useState('')
@@ -292,12 +294,21 @@ export default function FilterPanel({
   return (
     <div className="bg-white h-full flex flex-col shadow-lg border-r border-gray-200 overflow-hidden">
       {/* Header */}
-      <div className="p-4 border-b border-gray-200 bg-gray-50 flex-shrink-0">
-        <h1 className="text-lg font-bold text-gray-900">Scholen Vlaanderen</h1>
-        <p className="text-xs text-gray-500 mt-0.5">
-          <span className="font-semibold text-blue-600">{schoolCount.toLocaleString()}</span>
-          {' '}van {totalCount.toLocaleString()} vestigingen
-        </p>
+      <div className="p-4 border-b border-gray-200 bg-gray-50 flex-shrink-0 flex items-start justify-between gap-2">
+        <div>
+          <h1 className="text-lg font-bold text-gray-900">Scholen Vlaanderen</h1>
+          <p className="text-xs text-gray-500 mt-0.5">
+            <span className="font-semibold text-blue-600">{schoolCount.toLocaleString()}</span>
+            {' '}van {totalCount.toLocaleString()} vestigingen
+          </p>
+        </div>
+        <button
+          onClick={onClose}
+          className="sm:hidden flex-shrink-0 mt-0.5 w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-200 transition-colors"
+          aria-label="Sluit filters"
+        >
+          ✕
+        </button>
       </div>
 
       <div className="flex-1 overflow-y-auto">
