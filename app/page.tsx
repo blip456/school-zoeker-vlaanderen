@@ -290,40 +290,43 @@ export default function Home() {
           />
         )}
         <Legend />
-        {/* Top toolbar */}
+        {/* Top toolbar — 3-col grid keeps center badge truly centred */}
         {!loading && (
-          <div className="absolute top-4 left-4 right-4 z-[1000] flex items-center gap-2">
-            {/* Filter toggle — mobile only */}
-            <button
-              onClick={() => setFilterOpen(true)}
-              className="sm:hidden flex items-center gap-1.5 bg-white rounded-lg shadow border border-gray-200 px-3 py-1.5 text-sm text-gray-700 flex-shrink-0"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h18M6 8h12M9 12h6" />
-              </svg>
-              <span>Filters</span>
-              {activeFilterCount > 0 && (
-                <span className="bg-blue-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
+          <div className="absolute top-4 left-4 right-4 z-[1000] grid grid-cols-[1fr_auto_1fr] items-center">
+            {/* Left cell: empty */}
+            <div />
 
-            {/* Count badge */}
-            <div className="flex-1 flex justify-center sm:justify-center pointer-events-none">
-              <div className="flex gap-2 pointer-events-auto">
-                <div className="bg-white rounded-lg shadow border border-gray-200 px-3 py-1.5 text-sm text-gray-700">
-                  <span className="font-semibold text-blue-600">{filteredSchools.length.toLocaleString()}</span>
-                  <span className="text-gray-500"> / {schools.length.toLocaleString()} vestigingen</span>
-                </div>
-                {shortlist.length > 0 && (
-                  <button onClick={() => setShowCompare(true)}
-                    className="bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow px-3 py-1.5 text-sm font-medium flex items-center gap-1.5 transition-colors">
-                    <span>★</span>
-                    <span>Vergelijk {shortlist.length}</span>
-                  </button>
-                )}
+            {/* Centre cell: always centred */}
+            <div className="flex gap-2">
+              <div className="bg-white rounded-lg shadow border border-gray-200 px-3 py-1.5 text-sm text-gray-700">
+                <span className="font-semibold text-blue-600">{filteredSchools.length.toLocaleString()}</span>
+                <span className="text-gray-500"> / {schools.length.toLocaleString()} vestigingen</span>
               </div>
+              {shortlist.length > 0 && (
+                <button onClick={() => setShowCompare(true)}
+                  className="bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow px-3 py-1.5 text-sm font-medium flex items-center gap-1.5 transition-colors">
+                  <span>★</span>
+                  <span>Vergelijk {shortlist.length}</span>
+                </button>
+              )}
+            </div>
+
+            {/* Right cell: filter button on mobile, empty on desktop */}
+            <div className="flex justify-end">
+              <button
+                onClick={() => setFilterOpen(true)}
+                className="sm:hidden flex items-center gap-1.5 bg-white rounded-lg shadow border border-gray-200 px-3 py-1.5 text-sm text-gray-700"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h18M6 8h12M9 12h6" />
+                </svg>
+                <span>Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="bg-blue-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
             </div>
           </div>
         )}
